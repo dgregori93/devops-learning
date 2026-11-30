@@ -155,3 +155,18 @@ def test_get_production_data():
         "vibration"
     ]
 
+def test_get_pressure():
+    response = client.get("/pressure")
+
+    assert response.status_code == 200
+
+    result = response.json()
+
+    assert "machines" in result
+    assert len(result["machines"]) == 4
+
+    assert result["machines"][0]["pressure"] == 10.0
+    assert result["machines"][0]["status"] == "OK"
+
+    assert result["machines"][1]["pressure"] == 12.0
+    assert result["machines"][1]["status"] == "OK"

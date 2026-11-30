@@ -89,3 +89,27 @@ def get_summary(data: pd.DataFrame = Depends(get_production_data)):
         "warning_machines": warning_count,
         "data_errors": error_count
     }
+
+
+@app.get("/pressure")
+def get_pressure(data: pd.DataFrame = Depends(get_production_data)):
+    machines = []
+
+    for _, row in data.iterrows():
+        pressure = row["pressure"]
+
+        if pd.isna(pressure):
+            status = "DATA_ERROR"
+            pressure = None
+        elif pressure > 12:
+            status = "WARNING"
+        else:
+            status = "OK"
+
+        machines.append({
+            "machine": row["machine"],
+            "pressure": pressure,
+            "status": status
+        })
+
+    return {"machines": machines}
