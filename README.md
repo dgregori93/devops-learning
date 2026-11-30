@@ -36,8 +36,28 @@ The application evaluates machine measurements, identifies warnings and handles 
 
 ## Project Structure
 
-To be completed
+The project is currently organized as follows:
 
+```devops-learning/
+├── main.py                  # FastAPI application and REST endpoints
+├── analyze.py               # Production data analysis
+├── functions.py             # Reusable analysis functions
+├── hello.py                 # Python learning exercises
+├── production_data.csv      # Synthetic production data
+├── warning_report.csv       # Generated warning report
+│
+├── scripts/                 # Shell scripting exercises
+│   ├── hello.sh
+│   ├── loop.sh
+│   └── while.sh
+│
+├── tests/                   # Automated API tests
+│   ├── test_api.py
+│   └── test_production_data.csv
+│
+├── .gitignore
+└── README.md
+```
 ## API Endpoints
 
 To be completed
