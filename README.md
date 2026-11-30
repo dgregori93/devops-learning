@@ -38,7 +38,9 @@ The application evaluates machine measurements, identifies warnings and handles 
 
 The project is currently organized as follows:
 
-```devops-learning/
+```
+devops-learning/
+│
 ├── main.py                  # FastAPI application and REST endpoints
 ├── analyze.py               # Production data analysis
 ├── functions.py             # Reusable analysis functions
@@ -71,9 +73,10 @@ The FastAPI application provides the following REST endpoints:
 | `/pressure` | GET | Evaluates machine pressure measurements and returns their status |
 
 
-Example Response – /pressure
+### Example Response – /pressure
 
-```{
+```
+{
   "machines": [
     {
       "machine": "T001",
