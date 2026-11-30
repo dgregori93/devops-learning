@@ -67,15 +67,15 @@ The FastAPI application provides the following REST endpoints:
 | Endpoint | Method | Description |
 |---|---|---|
 | `/` | GET | Returns a welcome message |
-| `/machines` | GET | Retrieves production data for all machines |
-| `/warnings` | GET | Returns machines with critical measurements |
+| `/machines` | GET | Returns machine IDs, temperature measurements and status information |
+| `/warnings` | GET | Returns machines with temperature readings above the warning threshold |
 | `/summary` | GET | Provides an overview of production data |
 | `/pressure` | GET | Evaluates machine pressure measurements and returns their status |
 
 
 ### Example Response – /pressure
 
-```
+```json
 {
   "machines": [
     {
@@ -99,7 +99,9 @@ The tests verify API responses and expected application behavior using synthetic
 
 To run the test suite:
 
+```bash
 pytest
+```
 
 Test result: 9 tests passed.
 
