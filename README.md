@@ -90,7 +90,15 @@ Example Response – /pressure
 ```
 ## Testing
 
-To be completed
+The application includes automated tests written with Pytest and FastAPI's TestClient.
+
+The tests verify API responses and expected application behavior using synthetic test data.
+
+To run the test suite:
+
+pytest
+
+Test result: 9 tests passed.
 
 ## Disclaimer
 
