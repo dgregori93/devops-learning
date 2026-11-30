@@ -60,8 +60,34 @@ The project is currently organized as follows:
 ```
 ## API Endpoints
 
-To be completed
+The FastAPI application provides the following REST endpoints:
 
+| Endpoint | Method | Description |
+|---|---|---|
+| `/` | GET | Returns a welcome message |
+| `/machines` | GET | Retrieves production data for all machines |
+| `/warnings` | GET | Returns machines with critical measurements |
+| `/summary` | GET | Provides an overview of production data |
+| `/pressure` | GET | Evaluates machine pressure measurements and returns their status |
+
+
+Example Response – /pressure
+
+```{
+  "machines": [
+    {
+      "machine": "T001",
+      "pressure": 10.0,
+      "status": "OK"
+    },
+    {
+      "machine": "T002",
+      "pressure": 12.0,
+      "status": "OK"
+    }
+  ]
+}
+```
 ## Testing
 
 To be completed
