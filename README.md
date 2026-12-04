@@ -105,6 +105,46 @@ pytest
 
 Test result: 9 tests passed.
 
+
+## Running with Docker Compose
+
+### Prerequisites
+
+- Docker
+- Docker Compose
+
+### Build and start the application
+
+```bash
+docker compose up -d --build
+```
+
+### API documentation
+
+http://localhost:8000/docs
+
+### View application logs
+
+```bash
+docker compose logs -f api
+```
+
+### Stop the application
+
+```bash
+docker compose down
+```
+
+### Environment configuration
+
+The application environment can be configured using the `APP_ENV` environment variable in `compose.yaml`.
+
+The current environment can be retrieved through the `/info` endpoint.
+
+No local Python installation is required when running the application with Docker.
+
+
+
 ## Disclaimer
 
 This project uses synthetic production data generated for educational and demonstration purposes.
