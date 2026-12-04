@@ -1,8 +1,10 @@
+import os
 from fastapi import FastAPI, Depends
 import pandas as pd
 
 # FastAPI-Anwendung erstellen
 app = FastAPI()
+APP_ENV = os.getenv("APP_ENV", "development")
 def get_production_data():
     return pd.read_csv("production_data.csv")
 
@@ -113,3 +115,10 @@ def get_pressure(data: pd.DataFrame = Depends(get_production_data)):
         })
 
     return {"machines": machines}
+
+@app.get("/info")
+def get_info():
+    return {
+        "application": "Industrial API",
+        "environment": APP_ENV
+    }
