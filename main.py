@@ -29,7 +29,7 @@ def get_machines(data: pd.DataFrame = Depends(get_production_data)):
             temperature = None
             status = "DATA_ERROR"
 
-        elif temperature > 150:
+        elif temperature > 85:
             status = "WARNING"
 
         else:
