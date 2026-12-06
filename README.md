@@ -148,6 +148,23 @@ No local Python installation is required when running the application with Docke
 
 The project uses GitHub Actions to automate testing, container builds, and container image publishing.
 
+### Pipeline Architecture
+
+```mermaid
+flowchart TD
+    A[Feature Branch] --> B[Pull Request]
+    B --> C[Automated Tests]
+    C --> D[Docker Build and Smoke Test]
+    D --> E[Merge to main]
+    E --> F[Automated Tests]
+    F --> G[Docker Build and Smoke Test]
+    G --> H[Export Docker Image]
+    H --> I[Artifact Storage]
+    I --> J[Dedicated Publish Job]
+    J --> K[GitHub Container Registry]
+    K --> L[Container Runtime]
+```
+
 ### Continuous Integration (CI)
 
 The CI pipeline runs on pull requests targeting the `main` branch and on pushes to `main`.
