@@ -143,7 +143,65 @@ The current environment can be retrieved through the `/info` endpoint.
 
 No local Python installation is required when running the application with Docker.
 
+## CI/CD Pipeline
 
+### Pipeline Architecture
+
+```mermaid
+flowchart TD
+    A[Feature Branch] --> B[Pull Request]
+    B --> C[Automated Tests]
+    C --> D[Docker Build and Smoke Test]
+    D --> E[Merge to main]
+    E --> F[Automated Tests]
+    F --> G[Docker Build and Smoke Test]
+    G --> H[Export Docker Image]
+    H --> I[Artifact Storage]
+    I --> J[Dedicated Publish Job]
+    J --> K[GitHub Container Registry]
+    K --> L[Container Runtime]
+```
+
+The project uses GitHub Actions to automate testing, container builds, and container image publishing.
+
+### Continuous Integration (CI)
+
+The CI pipeline runs on pull requests targeting the `main` branch and on pushes to `main`.
+
+The pipeline includes:
+
+- Automated API testing with pytest
+- Python dependency caching
+- Automated Docker image builds
+- Container startup and HTTP smoke testing
+- Container logs on failure
+- Automated container cleanup
+
+Branch protection rules enforce successful test and build checks before changes can be merged into `main`.
+
+### Continuous Delivery (CD)
+
+After a successful merge into `main`, the tested Docker image is automatically published to the GitHub Container Registry (GHCR).
+
+The pipeline follows the principle of **build once, test once, deploy the same artifact**.
+
+The Docker image is exported, transferred between isolated GitHub Actions runners using artifacts, and imported into the publishing environment without rebuilding it.
+
+### Security and Permissions
+
+The pipeline follows the Principle of Least Privilege:
+
+- Test and build jobs use read-only repository permissions.
+- Only the dedicated publish job receives package write permissions.
+- Container publishing is restricted to successful pushes to `main`.
+- Temporary image artifacts are retained for one day.
+- Registry authentication uses the automatically provided `GITHUB_TOKEN`.
+
+### Image Versioning and Rollback
+
+Published Docker images are tagged with their corresponding Git commit SHA.
+
+This provides traceability between source code and published container images and allows previous image versions to be restored without rebuilding the application.
 
 ## Disclaimer
 
