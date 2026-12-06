@@ -9,6 +9,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -33,6 +36,10 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: read
+      packages: write
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -52,3 +59,19 @@ jobs:
       - name: Remove Docker container
         if: always()
         run: docker rm -f industrial-api
+
+      - name: Log in to GitHub Container Registry
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag Docker image
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker tag industrial-api:1.0 ghcr.io/dgregori93/industrial-api:${{ github.sha }}
+
+      - name: Push Docker image
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker push ghcr.io/dgregori93/industrial-api:${{ github.sha }}
