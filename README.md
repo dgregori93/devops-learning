@@ -1,6 +1,7 @@
 # Industrial Monitoring API
 
 A Python-based industrial monitoring application that analyzes production data and provides machine status information through a REST API.
+[![CI Pipeline](https://github.com/dgregori93/devops-learning/actions/workflows/ci.yaml/badge.svg)](https://github.com/dgregori93/devops-learning/actions/workflows/ci.yaml)
 
 ## Project Overview
 
@@ -24,15 +25,16 @@ The application evaluates machine measurements, identifies warnings and handles 
 
 ## Technology Stack
 
-- Python
-
-- Pandas
-
-- FastAPI
-
-- Pytest
-
-- Git and GitHub
+| Category | Technologies |
+|---|---|
+| Programming | Python |
+| Data Processing | Pandas |
+| Backend | FastAPI, REST API |
+| Testing | Pytest, FastAPI TestClient |
+| Containerization | Docker, Docker Compose |
+| Version Control | Git, GitHub |
+| CI/CD | GitHub Actions |
+| Container Registry | GitHub Container Registry (GHCR) |
 
 ## Project Structure
 
@@ -71,6 +73,7 @@ The FastAPI application provides the following REST endpoints:
 | `/warnings` | GET | Returns machines with temperature readings above the warning threshold |
 | `/summary` | GET | Provides an overview of production data |
 | `/pressure` | GET | Evaluates machine pressure measurements and returns their status |
+| `/info` | GET | Returns the current application environment |
 
 
 ### Example Response – /pressure
@@ -184,7 +187,7 @@ Branch protection rules enforce successful test and build checks before changes 
 
 After a successful merge into `main`, the tested Docker image is automatically published to the GitHub Container Registry (GHCR).
 
-The pipeline follows the principle of **build once, test once, deploy the same artifact**.
+The pipeline follows the principle of **build once, test the image, and publish the same artifact**.
 
 The Docker image is exported, transferred between isolated GitHub Actions runners using artifacts, and imported into the publishing environment without rebuilding it.
 
@@ -204,6 +207,27 @@ Published Docker images are tagged with their corresponding Git commit SHA.
 
 This provides traceability between source code and published container images and allows previous image versions to be restored without rebuilding the application.
 
+## Development Roadmap
+
+### Completed
+
+- [x] Linux and shell scripting
+- [x] Git and GitHub workflows
+- [x] Industrial data processing with Python
+- [x] REST API development with FastAPI
+- [x] Automated software testing
+- [x] Docker and Docker Compose
+- [x] CI/CD with GitHub Actions
+- [x] Container image publishing to GHCR
+
+### Planned
+
+- [ ] Microsoft Azure cloud deployment
+- [ ] Infrastructure as Code with Terraform
+- [ ] Cloud security and identity management
+- [ ] Application monitoring and observability
+- [ ] Machine learning for industrial data
+- [ ] MLOps integration
 
 ## Disclaimer
 
