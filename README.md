@@ -24,15 +24,16 @@ The application evaluates machine measurements, identifies warnings and handles 
 
 ## Technology Stack
 
-- Python
-
-- Pandas
-
-- FastAPI
-
-- Pytest
-
-- Git and GitHub
+| Category | Technologies |
+|---|---|
+| Programming | Python |
+| Data Processing | Pandas |
+| Backend | FastAPI, REST API |
+| Testing | Pytest, FastAPI TestClient |
+| Containerization | Docker, Docker Compose |
+| Version Control | Git, GitHub |
+| CI/CD | GitHub Actions |
+| Container Registry | GitHub Container Registry (GHCR) |
 
 ## Project Structure
 
