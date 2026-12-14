@@ -207,6 +207,82 @@ Published Docker images are tagged with their corresponding Git commit SHA.
 
 This provides traceability between source code and published container images and allows previous image versions to be restored without rebuilding the application.
 
+## Azure Cloud Deployment
+
+The Industrial Monitoring API is deployed to Microsoft Azure using Azure Container Apps.
+
+The deployment uses the Docker image published by the automated CI/CD pipeline to the GitHub Container Registry (GHCR).
+
+### Cloud Architecture
+
+- Cloud provider: Microsoft Azure
+- Region: Germany West Central
+- Resource group: `rg-industrial-api`
+- Container Apps Environment: `cae-industrial-api`
+- Container App: `ca-industrial-api`
+- Workload profile: Consumption
+- Container registry: GitHub Container Registry (GHCR)
+
+### Container Configuration
+
+- CPU: 0.25 vCPU per replica
+- Memory: 0.5 GiB per replica
+- Target port: 8000
+- Ingress: External HTTPS access
+- Environment variable: `APP_ENV=development`
+- Image versioning: Git commit SHA
+
+The same tested Docker image can be deployed to different environments without rebuilding the application.
+
+### Autoscaling
+
+The application uses HTTP-based autoscaling:
+
+- Minimum replicas: 0
+- Maximum replicas: 3
+- Cooldown period: 300 seconds
+- Polling interval: 30 seconds
+
+Scale-to-zero reduces resource consumption during periods of inactivity.
+
+### Revision Management
+
+The application uses Single Revision Mode.
+
+Revision-scoped configuration changes create new revisions, allowing previous revisions to be restored if necessary.
+
+### Cost Management
+
+The cloud infrastructure is designed to minimize resource consumption through:
+
+- Consumption-based hosting
+- Scale-to-zero
+- Limited maximum replica count
+- Monthly subscription budget
+- Budget alerts at 50%, 80%, and 100%
+
+Budget alerts and scaling limits do not provide a guaranteed spending cap.
+
+### Deployment Validation
+
+The initial cloud deployment was successfully validated through:
+
+- Public HTTPS accessibility
+- Swagger UI accessibility
+- Successful API responses
+- Industrial data summary validation
+- Environment configuration verification
+
+### Current Limitations and Next Steps
+
+- Azure deployment is currently performed manually.
+- Automated cloud deployment using GitHub Actions and OIDC is planned.
+- Infrastructure as Code using Terraform is planned.
+- Persistent logging and custom health probes are planned.
+- The API currently uses synthetic industrial data and does not implement authentication.
+- Actual cloud costs have not yet been verified due to unavailable billing data.
+
+
 ## Development Roadmap
 
 ### Completed
@@ -219,16 +295,19 @@ This provides traceability between source code and published container images an
 - [x] Docker and Docker Compose
 - [x] CI/CD with GitHub Actions
 - [x] Container image publishing to GHCR
+- [x] Manual Microsoft Azure cloud deployment
+- [x] Azure Container Apps configuration
+- [x] Cloud autoscaling and revision management
+- [x] Cloud budget and cost alert configuration
 
 ### Planned
 
-- [ ] Microsoft Azure cloud deployment
+- [ ] Automated Azure deployment with GitHub Actions
 - [ ] Infrastructure as Code with Terraform
 - [ ] Cloud security and identity management
 - [ ] Application monitoring and observability
 - [ ] Machine learning for industrial data
 - [ ] MLOps integration
-
 ## Disclaimer
 
 This project uses synthetic production data generated for educational and demonstration purposes.
