@@ -109,7 +109,7 @@ jobs:
       id-token: write
     steps:
       - name: Log in to Azure
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -122,3 +122,19 @@ jobs:
             --resource-group rg-industrial-api \
             --query "properties.provisioningState" \
             --output tsv
+
+      - name: Deploy to Azure Container App
+        run: |
+          az containerapp update \
+            --name ca-industrial-api \
+            --resource-group rg-industrial-api \
+            --image ghcr.io/dgregori93/industrial-api:${{ github.sha }}
+
+      - name: Cloud smoke test
+        run: |
+          curl --fail \
+            --retry 10 \
+            --retry-all-errors \
+            --retry-delay 5 \
+            --max-time 30 \
+            https://ca-industrial-api.yellowforest-41c177e1.germanywestcentral.azurecontainerapps.io/summary
