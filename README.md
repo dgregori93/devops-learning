@@ -28,40 +28,55 @@ The application evaluates machine measurements, identifies warnings and handles 
 | Category | Technologies |
 |---|---|
 | Programming | Python |
-| Data Processing | Pandas |
+| Data Processing | Pandas, NumPy |
 | Backend | FastAPI, REST API |
 | Testing | Pytest, FastAPI TestClient |
 | Containerization | Docker, Docker Compose |
 | Version Control | Git, GitHub |
 | CI/CD | GitHub Actions |
 | Container Registry | GitHub Container Registry (GHCR) |
+| Cloud Platform | Microsoft Azure |
+| Cloud Hosting | Azure Container Apps |
+| Identity Management | Microsoft Entra ID |
+| Cloud Authentication | OpenID Connect (OIDC) |
+| Cloud Authorization | Role-Based Access Control (RBAC) |
 
 ## Project Structure
 
-The project is currently organized as follows:
+The project is organized as follows:
 
 ```
 devops-learning/
 │
-├── main.py                  # FastAPI application and REST endpoints
-├── analyze.py               # Production data analysis
-├── functions.py             # Reusable analysis functions
-├── hello.py                 # Python learning exercises
-├── production_data.csv      # Synthetic production data
-├── warning_report.csv       # Generated warning report
+├── .github/
+│   └── workflows/
+│       └── ci.yaml                # Automated CI/CD pipeline
 │
-├── scripts/                 # Shell scripting exercises
+├── main.py                        # FastAPI application and REST endpoints
+├── analyze.py                     # Production data analysis
+├── functions.py                   # Reusable analysis functions
+├── hello.py                       # Python learning exercises
+├── production_data.csv            # Synthetic production data
+├── warning_report.csv             # Generated warning report
+│
+├── scripts/                       # Shell scripting exercises
 │   ├── hello.sh
 │   ├── loop.sh
 │   └── while.sh
 │
-├── tests/                   # Automated API tests
+├── tests/                         # Automated API tests
 │   ├── test_api.py
 │   └── test_production_data.csv
 │
-├── .gitignore
-└── README.md
+├── Dockerfile                     # Docker image definition
+├── compose.yaml                   # Container and environment configuration
+├── .dockerignore                  # Docker build exclusions
+├── requirements.txt               # Python dependencies
+├── pytest.ini                     # Pytest configuration
+├── .gitignore                     # Git exclusions
+└── README.md                      # Project documentation
 ```
+
 ## API Endpoints
 
 The FastAPI application provides the following REST endpoints:
@@ -149,7 +164,7 @@ No local Python installation is required when running the application with Docke
 
 ## CI/CD Pipeline
 
-The project uses GitHub Actions to automate testing, container builds, and container image publishing.
+The project uses GitHub Actions to automate testing, container builds, container image publishing and cloud deployment to Azure Container Apps.
 
 ### Pipeline Architecture
 
@@ -165,7 +180,16 @@ flowchart TD
     H --> I[Artifact Storage]
     I --> J[Dedicated Publish Job]
     J --> K[GitHub Container Registry]
-    K --> L[Container Runtime]
+    K --> L[Dedicated Deploy Job]
+    L --> M[Azure Login via OIDC]
+    M --> N[Verify Azure Access]
+    N --> O[Update Azure Container App]
+    O --> P[Cloud Smoke Test]
+
+    M -.-> Q[Microsoft Entra ID]
+    Q -.-> R[Azure RBAC]
+    R -.-> O
+    K -.-> O
 ```
 
 ### Continuous Integration (CI)
@@ -191,15 +215,68 @@ The pipeline follows the principle of **build once, test the image, and publish 
 
 The Docker image is exported, transferred between isolated GitHub Actions runners using artifacts, and imported into the publishing environment without rebuilding it.
 
+### Continuous Deployment
+
+After successful container image publishing, a dedicated
+deployment job automatically deploys the application to
+Azure Container Apps.
+
+The deployment process includes:
+
+- Authentication to Azure using OpenID Connect (OIDC)
+- Verification of Azure resource access
+- Deployment of the Docker image tagged with the current Git commit SHA
+- Automatic creation of a new Azure Container App revision when the image reference changes
+- Cloud smoke testing through the public HTTPS `/summary` endpoint
+
+The deployment job runs only after successful testing,
+building, and publishing on the `main` branch.
+
+No manual deployment approval or long-lived Azure client
+secret is required.
+
+The same Docker image that was built and tested in the
+pipeline is deployed without rebuilding it.
+
 ### Security and Permissions
 
-The pipeline follows the Principle of Least Privilege:
+The pipeline follows the Principle of Least Privilege
+by separating testing, publishing, and deployment
+into dedicated jobs with job-specific permissions.
+
+#### GitHub Actions Security
 
 - Test and build jobs use read-only repository permissions.
 - Only the dedicated publish job receives package write permissions.
-- Container publishing is restricted to successful pushes to `main`.
+- Only the dedicated deploy job receives OIDC token request permissions (`id-token: write`).
+- Container publishing and cloud deployment are restricted to successful pushes to `main`.
 - Temporary image artifacts are retained for one day.
 - Registry authentication uses the automatically provided `GITHUB_TOKEN`.
+
+#### Azure Authentication
+
+GitHub Actions authenticates to Microsoft Azure using
+OpenID Connect (OIDC) and a Microsoft Entra ID
+application registration.
+
+- Authentication uses short-lived tokens.
+- No long-lived Azure client secret is stored in GitHub.
+- Federated identity credentials restrict authentication to the designated repository and its `main` branch.
+- The Azure client ID, tenant ID, and subscription ID are configured as GitHub Actions repository variables.
+
+#### Azure Authorization
+
+Azure resource access is controlled through
+Role-Based Access Control (RBAC).
+
+- The deployment identity uses the Container Apps Contributor role.
+- Permissions are scoped to the individual Azure Container App.
+- No subscription-wide or resource-group-wide contributor permissions are assigned to the deployment identity.
+
+The built-in Container Apps Contributor role provides
+more permissions than strictly required for deployment.
+A more restrictive custom RBAC role is a potential
+future security improvement.
 
 ### Image Versioning and Rollback
 
@@ -211,7 +288,16 @@ This provides traceability between source code and published container images an
 
 The Industrial Monitoring API is deployed to Microsoft Azure using Azure Container Apps.
 
-The deployment uses the Docker image published by the automated CI/CD pipeline to the GitHub Container Registry (GHCR).
+The application is automatically deployed through the
+GitHub Actions CI/CD pipeline after successful testing,
+building, and container image publishing to the GitHub
+Container Registry (GHCR).
+
+Azure authentication is performed using OpenID Connect
+(OIDC), without requiring long-lived Azure client secrets.
+
+The cloud infrastructure was initially provisioned manually,
+while application deployments are now automated.
 
 ### Cloud Architecture
 
@@ -265,7 +351,8 @@ Budget alerts and scaling limits do not provide a guaranteed spending cap.
 
 ### Deployment Validation
 
-The initial cloud deployment was successfully validated through:
+The initial manual cloud deployment was successfully
+validated through:
 
 - Public HTTPS accessibility
 - Swagger UI accessibility
@@ -273,15 +360,56 @@ The initial cloud deployment was successfully validated through:
 - Industrial data summary validation
 - Environment configuration verification
 
+The first automated Azure deployment was successfully
+completed on December 15, 2026.
+
+Validation results:
+
+- GitHub Actions workflow run: #36
+- Successful test, build, publish, and deploy jobs
+- Successful OIDC authentication to Azure
+- Successful Azure resource access verification
+- Successful container image update
+- Successful cloud smoke test
+- Active revision at the time of validation: `ca-industrial-api--0000002`
+- Deployed Git commit SHA (short): `9611613`
+- 100% of application traffic assigned to the new revision
+- Successful manual verification of the `/summary` endpoint
+  after the new revision became active
+
+The application also demonstrated scale-to-zero behavior
+during periods of inactivity.
+
 ### Current Limitations and Next Steps
 
-- Azure deployment is currently performed manually.
-- Automated cloud deployment using GitHub Actions and OIDC is planned.
-- Infrastructure as Code using Terraform is planned.
-- Persistent logging and custom health probes are planned.
+Although automated cloud deployment has been successfully
+implemented, the following improvements are planned:
+
+#### Infrastructure and Security
+
+- Infrastructure as Code using Terraform
+- More restrictive custom Azure RBAC permissions
+- Infrastructure configuration and drift management
+
+#### Deployment Reliability
+
+- Automated verification of revision readiness
+- Verification that the deployed application matches the expected image version
+- Automated rollback in case of deployment failure
+- Deployment concurrency control
+- Immutable container image references using image digests
+
+#### Monitoring and Observability
+
+- Persistent application and infrastructure logging
+- Custom health probes
+- Application performance monitoring
+- Automated monitoring alerts
+
+#### Application and Cost Management
+
 - The API currently uses synthetic industrial data and does not implement authentication.
 - Actual cloud costs have not yet been verified due to unavailable billing data.
-
 
 ## Development Roadmap
 
@@ -293,21 +421,28 @@ The initial cloud deployment was successfully validated through:
 - [x] REST API development with FastAPI
 - [x] Automated software testing
 - [x] Docker and Docker Compose
-- [x] CI/CD with GitHub Actions
-- [x] Container image publishing to GHCR
+- [x] Continuous Integration with GitHub Actions
+- [x] Continuous Delivery and container image publishing to GHCR
 - [x] Manual Microsoft Azure cloud deployment
 - [x] Azure Container Apps configuration
 - [x] Cloud autoscaling and revision management
 - [x] Cloud budget and cost alert configuration
+- [x] Microsoft Entra ID application registration
+- [x] OIDC-based cloud authentication
+- [x] Resource-scoped Azure RBAC authorization
+- [x] Automated Azure deployment with GitHub Actions
+- [x] Automated cloud smoke testing
 
 ### Planned
 
-- [ ] Automated Azure deployment with GitHub Actions
 - [ ] Infrastructure as Code with Terraform
-- [ ] Cloud security and identity management
+- [ ] Infrastructure configuration and drift management
+- [ ] Advanced cloud security and identity management
+- [ ] Deployment reliability improvements
 - [ ] Application monitoring and observability
 - [ ] Machine learning for industrial data
 - [ ] MLOps integration
+
 ## Disclaimer
 
 This project uses synthetic production data generated for educational and demonstration purposes.
